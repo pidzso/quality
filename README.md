@@ -1,43 +1,51 @@
-# Federated-Learning (PyTorch)
+# Quality Inference in Federated Learning with Secure Aggregation
 
-Implementation of the vanilla federated learning paper: 
-Communication-Efficient Learning of Deep Networks from Decentralized Data
-https://arxiv.org/abs/1602.05629
+Code for the quality inference experiments: with secure aggregation the server sees only the aggregated update of each round, yet by comparing rounds it can infer the relative quality of the individual participants' data and spot misbehaving ones. The federated training simulates honest, noisy, free-riding and attacking participants under several aggregation rules; the analysis scripts score and rank the participants from the per-round results.
 
-Experiments are produced on MNIST and CIFAR10 (IID). 
-In case of non-IID, the data amongst the users can be split equally or unequally.
+The federated learning part builds on [Federated-Learning-PyTorch](https://github.com/AshwinRJ/Federated-Learning-PyTorch) by Ashwin R Jadhav (MIT licence).
 
-Since the purpose of these experiments are to illustrate the effectiveness of the 
-quality inference in federated learning paradigm, only simple models such as MLP and CNN are used.
+## Contents
 
-## Data
-* Download train and test datasets manually or they will be automatically downloaded from torchvision datasets.
-* To use your own dataset: Move your dataset to data directory and write a wrapper on pytorch dataset class.
+| Path | What it is |
+|---|---|
+| `federated_main.py` | Runs one federated training and saves the per-round results under `save/`. |
+| `options.py` | All command-line options and their defaults. |
+| `models.py`, `update.py`, `sampling.py`, `utils.py` | Models (MLP, CNN), local training, data split among the participants, dataset loading and aggregation helpers. |
+| `q_inf.py` | Quality inference from the saved results: grouping of participants, per-round scoring, detection of deviating participants, statistical tests. |
+| `test.py` | Analysis and figures: accuracy, weight and score changes, orderings and distances between participants. |
 
-## Options
-You can change the default values of other parameters to simulate different conditions. 
-The default values for various paramters parsed to the experiment are given in ```options.py```:
-    
-* ```--seed:```       Default: 1
-* ```--dataset:```    Default: 'mnist'. Options: 'mnist', 'fmnist', 'cifar'
-* ```--num_users:```  Number of users. Default is 5.
-* ```--frac:```       Fraction of users to be used for federated updates. Default is 0.4.
-* ```--model:```      Default: 'mlp'. Options: 'mlp', 'cnn'
-* ```--epochs:```     Number of rounds of training.
+## Requirements
 
-* ```--weight:```     Weighting of users. Default is no weights, set to 1 for weighting.
-* ```--noise_type:``` Default: 'no', Options: 'linear', 'some', 'attack', 'freeride'
-* ```--noise_size:``` Default: 0. Options: 'linear' (max noise level) 'rest' (num. of noisy par. with noise 0.5)
-* ```--aggregate:```  Default: ''. Options: 'avg', 'tm', 'KRUM', 'RR'
-* ```--robustness:``` Default: 0. Trimming parameter of TrimmedMean (tm)
-** ```--r_check:```   Default: 0. Round number when QI testing takes place in cross_silo setting.
-* ```--anon_set:```   Default: 1. Anonymity set of clients during testing.
-* ```--groupping:```  Default: ''. Technique to decide which coalitions should be tested.
+Python 3 with the packages in `requirements.txt` (`pip install -r requirements.txt`). MNIST, Fashion-MNIST and CIFAR-10 are downloaded by torchvision on first use.
 
-* ```--optimizer:```  Default: 'sgd'. Options: 'sgd', 'Adam'
-* ```--lr:```         Default: 0.01
-* ```--do:```         Default: 0.5
-* ```--norm:```       Default: 'None'. Options: 'batch_norm', 'layer_norm', 'None'
-* ```--local_ep:```   Default: 1
-* ```--local_bs:```   Default: 32
-* ```--gpu:```        Default: None. Options: Specific GPU ID
+## Running
+
+```
+python federated_main.py --dataset mnist --model cnn --num_users 5 --epochs 10 --noise_type linear --noise_size 0.5 --aggregate avg
+```
+
+The main options (see `options.py` for the rest):
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--dataset` | `mnist` | `mnist`, `fmnist` or `cifar` |
+| `--model` | `mlp` | `mlp` or `cnn` |
+| `--num_users` | 5 | number of participants |
+| `--frac` | 1 | fraction of participants selected per round |
+| `--epochs` | 10 | number of training rounds |
+| `--noise_type` | `no` | `no`, `linear`, a number of noisy participants, `freeride` or `attack` |
+| `--noise_size` | 0 | noise level |
+| `--aggregate` | `avg` | `avg`, `tm` (trimmed mean), `KRUM` or `RR` |
+| `--robustness` | 0 | number of attackers the robust aggregation resists |
+| `--r_check` | 2 | round in which the contributions are measured |
+| `--anon_set` | 1 | size of the groups tested together |
+| `--gpu` | none | GPU id; CPU if not set |
+
+## Related publications
+
+- Balázs Pejó, Gergely Biczók: "Quality Inference in Federated Learning with Secure Aggregation", IEEE Transactions on Big Data, 2023.
+- Balázs Pejó, Gergely Biczók, Gergely Ács: "Measuring Contributions in Privacy-Preserving Federated Learning", ERCIM News 126, 2021.
+
+## Licence
+
+MIT, see `LICENSE`.

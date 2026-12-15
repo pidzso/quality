@@ -1,3 +1,5 @@
+"""Split MNIST and CIFAR-10 among the participants."""
+
 import numpy as np
 
 
@@ -13,7 +15,8 @@ def sort_assign(idxs, labels, num_users, num_imgs, idx_shard, dict_users):
         idx_shard = list(set(idx_shard) - rand_set)
         for rand in rand_set:
             dict_users[i] = np.concatenate(
-                (dict_users[i], idxs[rand * num_imgs:(rand+1)*num_imgs]), axis=0)
+                (dict_users[i], idxs[rand * num_imgs : (rand + 1) * num_imgs]), axis=0
+            )
     return dict_users
 
 
