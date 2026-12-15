@@ -8,7 +8,7 @@ The federated learning part builds on [Federated-Learning-PyTorch](https://githu
 
 | Path | What it is |
 |---|---|
-| `federated_main.py` | Runs one federated training and saves the per-round results under `save/`. |
+| `federated_main.py` | Runs one federated training and saves the per-round results under `../save/`, one level above the folder it is run from. |
 | `options.py` | All command-line options and their defaults. |
 | `models.py`, `update.py`, `sampling.py`, `utils.py` | Models (MLP, CNN), local training, data split among the participants, dataset loading and aggregation helpers. |
 | `q_inf.py` | Quality inference from the saved results: grouping of participants, per-round scoring, detection of deviating participants, statistical tests. |
@@ -16,7 +16,7 @@ The federated learning part builds on [Federated-Learning-PyTorch](https://githu
 
 ## Requirements
 
-Python 3 with the packages in `requirements.txt` (`pip install -r requirements.txt`). MNIST, Fashion-MNIST and CIFAR-10 are downloaded by torchvision on first use.
+Python 3 with the packages in `requirements.txt` (`pip install -r requirements.txt`). MNIST and CIFAR-10 are downloaded by torchvision on first use, into `../data/`.
 
 ## Running
 
@@ -28,18 +28,17 @@ The main options (see `options.py` for the rest):
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--dataset` | `mnist` | `mnist`, `fmnist` or `cifar` |
+| `--dataset` | `mnist` | `mnist` or `cifar` |
 | `--model` | `mlp` | `mlp` or `cnn` |
 | `--num_users` | 5 | number of participants |
 | `--frac` | 1 | fraction of participants selected per round |
 | `--epochs` | 10 | number of training rounds |
 | `--noise_type` | `no` | `no`, `linear`, a number of noisy participants, `freeride` or `attack` |
-| `--noise_size` | 0 | noise level |
-| `--aggregate` | `avg` | `avg`, `tm` (trimmed mean), `KRUM` or `RR` |
+| `--noise_size` | 0 | noise level; for `freeride` and `attack`, the number of cheating participants |
+| `--aggregate` | `avg` | `avg` or `tm` (trimmed mean) |
 | `--robustness` | 0 | number of attackers the robust aggregation resists |
 | `--r_check` | 2 | round in which the contributions are measured |
 | `--anon_set` | 1 | size of the groups tested together |
-| `--gpu` | none | GPU id; CPU if not set |
 
 ## Related publications
 

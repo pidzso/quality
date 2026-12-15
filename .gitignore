@@ -11,7 +11,3 @@ venv/
 .vscode/
 .DS_Store
 Thumbs.db
-
-# Experiment outputs and downloaded datasets
-save/
-data/
